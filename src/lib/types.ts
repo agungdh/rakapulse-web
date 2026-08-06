@@ -1,5 +1,7 @@
 export interface MetricSnapshot {
 	timestamp: number;
+	uptime_seconds: number;
+	load_avg: [number, number, number];
 	cpu: CpuStats;
 	gpus: GpuStats[];
 }

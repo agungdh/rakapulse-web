@@ -31,6 +31,15 @@
 		return mb + ' MB';
 	}
 
+	function fmtUptime(secs: number): string {
+		const d = Math.floor(secs / 86400);
+		const h = Math.floor((secs % 86400) / 3600);
+		const m = Math.floor((secs % 3600) / 60);
+		if (d > 0) return `${d}d ${h}h ${m}m`;
+		if (h > 0) return `${h}h ${m}m`;
+		return `${m}m`;
+	}
+
 	onMount(() => {
 		const es = new EventSource(BACKEND_URL);
 		es.addEventListener('metrics', (e) => {
@@ -87,6 +96,16 @@
 {#snippet cpuSection(s: MetricSnapshot)}
 	<section class="card cpu-card">
 		<div class="card-header">CPU</div>
+		<div class="sys-info">
+			<div class="sys-item">
+				<span class="sys-label">uptime</span>
+				<span class="sys-val">{fmtUptime(s.uptime_seconds)}</span>
+			</div>
+			<div class="sys-item">
+				<span class="sys-label">load</span>
+				<span class="sys-val">{s.load_avg[0].toFixed(2)} {s.load_avg[1].toFixed(2)} {s.load_avg[2].toFixed(2)}</span>
+			</div>
+		</div>
 		<div class="cpu-body">
 			<div class="ring-wrap">
 				<svg width="140" height="140" viewBox="0 0 100 100">
@@ -291,6 +310,33 @@
 		color: #52525b;
 		font-weight: 400;
 		margin-left: 6px;
+	}
+
+	.sys-info {
+		display: flex;
+		gap: 32px;
+		margin-bottom: 16px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid #1a1a2e;
+	}
+
+	.sys-item {
+		display: flex;
+		gap: 8px;
+		align-items: baseline;
+	}
+
+	.sys-label {
+		font-size: 11px;
+		color: #52525b;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+
+	.sys-val {
+		font-size: 13px;
+		color: #a1a1aa;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.cpu-body,
