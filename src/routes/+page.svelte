@@ -251,6 +251,7 @@
 						</div>
 						<div class="disk-numbers">
 							<span>{fmtMem(disk.used_mb)} / {fmtMem(disk.total_mb)}</span>
+							<span class="disk-pct" style="color:{color(disk.used_mb / disk.total_mb * 100)}">{(disk.used_mb / disk.total_mb * 100).toFixed(0)}%</span>
 						</div>
 					</div>
 				</div>
@@ -614,5 +615,13 @@
 		color: #71717a;
 		text-align: right;
 		font-variant-numeric: tabular-nums;
+		display: flex;
+		justify-content: flex-end;
+		gap: 10px;
+	}
+
+	.disk-pct {
+		font-weight: 600;
+		font-size: 12px;
 	}
 </style>
