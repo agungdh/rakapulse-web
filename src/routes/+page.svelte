@@ -81,9 +81,13 @@
 	{#if snapshot}
 		<main>
 			{@render cpuSection(snapshot)}
+			{@render ramSection(snapshot)}
 			{#each snapshot.gpus as gpu, i}
 				{@render gpuSection(gpu, i)}
 			{/each}
+			{#if snapshot.disks.length > 0}
+				{@render diskSection(snapshot)}
+			{/if}
 		</main>
 	{:else}
 		<div class="empty">
@@ -196,6 +200,61 @@
 					</div>
 				{/if}
 			</div>
+		</div>
+	</section>
+{/snippet}
+
+{#snippet ramSection(s: MetricSnapshot)}
+	<section class="card">
+		<div class="card-header">Memory</div>
+		<div class="ram-body">
+			<div class="ram-stat">
+				<div class="ram-pct" style="color:{color(s.ram_used_mb / s.ram_total_mb * 100)}">
+					{(s.ram_used_mb / s.ram_total_mb * 100).toFixed(1)}%
+				</div>
+				<div class="bar-track" style="height:10px">
+					<div
+						class="bar-fill mem"
+						style="width:{(s.ram_used_mb / s.ram_total_mb * 100)}%;transition:width 0.6s ease"
+					></div>
+				</div>
+				<div class="ram-numbers">
+					<span>{fmtMem(s.ram_used_mb)}</span>
+					<span class="ram-divider">/</span>
+					<span>{fmtMem(s.ram_total_mb)}</span>
+				</div>
+			</div>
+			<div class="ram-available">
+				<span class="ram-label">available</span>
+				<span>{fmtMem(s.ram_available_mb)}</span>
+			</div>
+		</div>
+	</section>
+{/snippet}
+
+{#snippet diskSection(s: MetricSnapshot)}
+	<section class="card">
+		<div class="card-header">Disks</div>
+		<div class="disk-body">
+			{#each s.disks as disk}
+				<div class="disk-row">
+					<div class="disk-info">
+						<span class="disk-name">{disk.name}</span>
+						<span class="disk-mount">{disk.mount_point}</span>
+					</div>
+					<div class="disk-usage">
+						<div class="bar-track" style="height:8px">
+							<div
+								class="bar-fill"
+								style="width:{(disk.used_mb / disk.total_mb * 100)}%;background:{color(disk.used_mb / disk.total_mb * 100)};transition:width 0.6s ease"
+							></div>
+						</div>
+						<div class="disk-numbers">
+							<span>{fmtMem(disk.used_mb)} / {fmtMem(disk.total_mb)}</span>
+						</div>
+					</div>
+				</div>
+			{/each}
 		</div>
 	</section>
 {/snippet}
@@ -461,6 +520,99 @@
 		font-size: 12px;
 		color: #a1a1aa;
 		flex-shrink: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ram-body {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.ram-stat {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.ram-pct {
+		font-size: 28px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ram-numbers {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+		font-size: 14px;
+		color: #a1a1aa;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ram-divider {
+		color: #3f3f46;
+	}
+
+	.ram-available {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		font-size: 13px;
+		color: #71717a;
+	}
+
+	.ram-label {
+		font-size: 11px;
+		color: #52525b;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+
+	.disk-body {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.disk-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 24px;
+	}
+
+	.disk-info {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+		flex: 1;
+	}
+
+	.disk-name {
+		font-size: 13px;
+		color: #d4d4d8;
+		font-weight: 500;
+	}
+
+	.disk-mount {
+		font-size: 11px;
+		color: #52525b;
+	}
+
+	.disk-usage {
+		flex: 2;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.disk-numbers {
+		font-size: 11px;
+		color: #71717a;
+		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
 </style>
