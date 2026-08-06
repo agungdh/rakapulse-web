@@ -10,6 +10,7 @@ export interface CpuStats {
 	usage_percent: number;
 	temperature: number | null;
 	per_core: number[];
+	per_core_temp: (number | null)[];
 }
 
 export type GpuVendor = 'Nvidia' | 'Amd' | 'Intel' | 'Unknown';

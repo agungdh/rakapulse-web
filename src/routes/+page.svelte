@@ -141,6 +141,9 @@
 							></div>
 						</div>
 						<span class="core-pct" style="color:{color(pct)}">{pct.toFixed(0)}%</span>
+						<span class="core-temp" style="color:{tempColor(s.cpu.per_core_temp[i] ?? 0)}">
+							{s.cpu.per_core_temp[i] != null ? s.cpu.per_core_temp[i]!.toFixed(0) + '°' : ''}
+						</span>
 					</div>
 				{/each}
 			</div>
@@ -415,6 +418,14 @@
 		font-size: 11px;
 		font-weight: 500;
 		width: 30px;
+		text-align: right;
+		flex-shrink: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.core-temp {
+		font-size: 10px;
+		width: 26px;
 		text-align: right;
 		flex-shrink: 0;
 		font-variant-numeric: tabular-nums;
